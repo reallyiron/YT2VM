@@ -6,6 +6,7 @@ AND you must not upload this anywhere else.
 You cannot upload this to your own website, or say its your script.
 But why?
 Im not trying to get subs im trying to make so others know i made it and others can use it then and to provent any malware from being added to the python script.
+Also This was resently added check the fully down to faq and you can see that the thing has always been there not targeting yall
 
 # What does it do?
 

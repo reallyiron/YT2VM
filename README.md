@@ -6,6 +6,10 @@ AND you must not upload this anywhere else.
 You cannot upload this to your own website, or say its your script.
 But why?
 Im not trying to get subs im trying to make so others know i made it and others can use it then and to provent any malware from being added to the python script.
+what if i dont want to credit?
+then ask @reallyiron on discord if you dont want to credit.
+if i say no and you still dont want to credit use some other script or use ai to gen your own one also dont copy the htmls that still my script
+but i will likely say yes
 
 # What does it do?
 

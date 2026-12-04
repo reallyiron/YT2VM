@@ -4,6 +4,8 @@ A lightweight Python project that connects YouTube-related workflows to a virtua
 Make sure to credit @Reallyiron for this project in your description.
 AND you must not upload this anywhere else.
 You cannot upload this to your own website, or say its your script.
+But why?
+Im not trying to get subs im trying to make so others know i made it and others can use it then and to provent any malware from being added to the python script.
 
 # What does it do?
 

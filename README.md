@@ -1,5 +1,10 @@
 # YT2VM©: YouTube to VM (vibecoded sorry its cuz of school slowing me down with updates)
 
+# READ THIS
+Make sure to credit @Reallyiron for this project in your description.
+AND you must not upload this anywhere else.
+You cannot upload this to your own website, or say its your script.
+
 A lightweight Python project that connects YouTube-related workflows to a virtual machine setup. It is designed to help automate VM-based tasks, stream management, and control flows in a simple and open-source way.
 
 # What does it do?

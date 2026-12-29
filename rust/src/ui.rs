@@ -206,7 +206,7 @@ fn stat(ui: &mut egui::Ui, label: &str, value: &str, col: Color32) {
     egui::Frame::default().fill(CARD).stroke(Stroke::new(1.0_f32, LINE)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::same(12)).show(ui, |ui| {
         ui.set_min_width(150.0);
         ui.label(RichText::new(label.to_uppercase()).size(10.5).color(DIM));
-        ui.label(RichText::new(value).size(22.0).strong().color(col));
+        ui.label(RichText::new(value).size(if value.chars().count() > 7 { 16.0 } else { 22.0 }).strong().color(col));
     });
 }
 
@@ -306,7 +306,7 @@ impl eframe::App for Ui {
 impl Ui {
     fn command_bar(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            let resp = ui.add(egui::TextEdit::singleline(&mut self.cmd).hint_text("type a command, e.g. !combo win+r | !wait 1 | !send notepad").desired_width(ui.available_width() - 90.0).font(FontId::monospace(13.0)));
+            let resp = ui.add(egui::TextEdit::singleline(&mut self.cmd).hint_text(RichText::new("type a command, e.g. !combo win+r | !wait 1 | !send notepad").color(DIM)).desired_width(ui.available_width() - 90.0).font(FontId::monospace(13.0)));
             let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if (ui.add(egui::Button::new(RichText::new("Run").color(TEXT)).fill(ACC.gamma_multiply(0.35)).min_size(Vec2::new(80.0, 26.0))).clicked() || enter) && !self.cmd.trim().is_empty() {
                 let c = std::mem::take(&mut self.cmd);
@@ -450,9 +450,10 @@ impl Ui {
                     ui.horizontal_wrapped(|ui| {
                         let t = chrono::DateTime::from_timestamp(l.t as i64, 0).map(|d| d.with_timezone(&chrono::Local).format("%H:%M").to_string()).unwrap_or_default();
                         ui.label(RichText::new(t).monospace().size(11.0).color(DIM));
-                        if l.is_owner {
+                        let staff_src = l.src != "system" && l.src != "console";
+                        if l.is_owner && staff_src {
                             badge(ui, "OWNER", Color32::from_rgb(0xff, 0xd7, 0x00));
-                        } else if l.is_mod && l.src != "system" && l.src != "console" {
+                        } else if l.is_mod && staff_src {
                             badge(ui, "MOD", Color32::from_rgb(0x5e, 0x84, 0xf1));
                         }
                         ui.label(RichText::new(&l.user).strong().color(name_color(&l.user, l.is_owner, l.is_mod)));
@@ -546,8 +547,23 @@ impl Ui {
     }
 
     fn settings(&mut self, ui: &mut egui::Ui) {
-        title(ui, "Settings");
-        sub(ui, "Uses the same settings.json as the Python version.");
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                title(ui, "Settings");
+                sub(ui, "Uses the same settings.json as the Python version.");
+            });
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if action_btn(ui, "Reload", DIM) {
+                    self.draft = Draft::load(&self.app);
+                }
+                if action_btn(ui, "Save", OK) {
+                    self.save_draft();
+                }
+                if now() - self.saved_t < 3.0 {
+                    ui.label(RichText::new("saved").color(OK));
+                }
+            });
+        });
         ui.add_space(12.0);
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             card(ui, |ui| {
@@ -555,7 +571,7 @@ impl Ui {
                 ui.label(RichText::new("STREAM").size(11.0).color(DIM));
                 egui::Grid::new("s1").num_columns(2).spacing([16.0, 10.0]).show(ui, |ui| {
                     ui.label("YouTube URL");
-                    ui.add(egui::TextEdit::singleline(&mut self.draft.youtube_url).hint_text("https://www.youtube.com/@channel or watch?v=...").desired_width(460.0));
+                    ui.add(egui::TextEdit::singleline(&mut self.draft.youtube_url).hint_text(RichText::new("https://www.youtube.com/@channel or watch?v=...").color(DIM)).desired_width(460.0));
                     ui.end_row();
                     ui.label("Command prefix");
                     ui.add(egui::TextEdit::singleline(&mut self.draft.prefix).desired_width(60.0));
@@ -613,17 +629,6 @@ impl Ui {
                 ui.checkbox(&mut self.draft.starting_scene, "Use the starting scene while the VM boots");
             });
             ui.add_space(12.0);
-            ui.horizontal(|ui| {
-                if action_btn(ui, "Save", OK) {
-                    self.save_draft();
-                }
-                if action_btn(ui, "Reload", DIM) {
-                    self.draft = Draft::load(&self.app);
-                }
-                if now() - self.saved_t < 3.0 {
-                    ui.label(RichText::new("saved").color(OK));
-                }
-            });
         });
     }
 
@@ -711,6 +716,12 @@ fn badge(ui: &mut egui::Ui, t: &str, col: Color32) {
 }
 
 fn name_color(name: &str, owner: bool, m: bool) -> Color32 {
+    if name == "System" || name == "Announcement" {
+        return ACC;
+    }
+    if name == "Console" {
+        return DIM;
+    }
     if owner {
         return Color32::from_rgb(0xff, 0xd7, 0x00);
     }
@@ -732,7 +743,7 @@ fn style(ctx: &egui::Context) {
     v.window_fill = PANEL;
     v.extreme_bg_color = Color32::from_rgb(0x0a, 0x0c, 0x12);
     v.faint_bg_color = CARD;
-    v.override_text_color = Some(TEXT);
+    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, TEXT);
     v.selection.bg_fill = ACC.gamma_multiply(0.5);
     v.hyperlink_color = ACC;
     v.widgets.inactive.bg_fill = CARD_HI;
@@ -740,6 +751,11 @@ fn style(ctx: &egui::Context) {
     v.widgets.hovered.weak_bg_fill = Color32::from_rgb(0x2a, 0x33, 0x46);
     v.widgets.active.weak_bg_fill = Color32::from_rgb(0x30, 0x3a, 0x50);
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, LINE);
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(0x46, 0x50, 0x66));
+    v.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, ACC.gamma_multiply(0.8));
+    v.widgets.inactive.fg_stroke = Stroke::new(1.5_f32, TEXT);
+    v.widgets.hovered.fg_stroke = Stroke::new(1.5_f32, TEXT);
+    v.widgets.active.fg_stroke = Stroke::new(1.5_f32, TEXT);
     ctx.set_visuals(v);
     let mut s = (*ctx.style()).clone();
     s.spacing.item_spacing = Vec2::new(8.0, 6.0);

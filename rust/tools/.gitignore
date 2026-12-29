@@ -1,0 +1,10 @@
+home/
+uihome/
+shots/
+pywork/
+*.jsonl
+vbox_state.json
+rust_out.txt
+ui_*.log
+dbg_out.txt
+FAIL_RESTORE

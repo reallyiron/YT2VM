@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+import sys, os, json, time
+d = os.environ.get("FAKEVBOX_DIR") or os.path.dirname(os.path.abspath(__file__))
+st_path = os.path.join(d, "vbox_state.json")
+try:
+    st = json.load(open(st_path))
+except Exception:
+    st = {"running": True}
+a = sys.argv[1:]
+with open(os.path.join(d, "vbox_calls.jsonl"), "a") as f:
+    f.write(json.dumps({"t": time.time(), "a": a}) + "\n")
+def save():
+    json.dump(st, open(st_path, "w"))
+if a[:2] == ["list", "vms"]:
+    print('"TestVM" {11111111-2222-3333-4444-555555555555}'); print('"OtherVM" {aaaaaaaa-2222-3333-4444-555555555555}')
+elif a[:2] == ["list", "runningvms"]:
+    if st.get("running"): print('"TestVM" {11111111-2222-3333-4444-555555555555}')
+elif a[:1] == ["snapshot"] and a[2:3] == ["list"]:
+    print("   Name: clean (UUID: 1111)\n   Name: snap2 (UUID: 2222) *")
+elif a[:1] == ["snapshot"] and a[2:3] == ["restore"]:
+    if os.path.exists(os.path.join(d, "FAIL_RESTORE")):
+        sys.stderr.write("VBoxManage: error: Could not restore the snapshot\n"); sys.exit(1)
+    st["restored"] = a[3]; save()
+elif a[:1] == ["snapshot"] and a[2:3] == ["take"]:
+    st["taken"] = a[3]; save()
+elif a[:1] == ["showvminfo"]:
+    print('VMState="%s"' % ("running" if st.get("running") else "poweroff")); print('VideoMode="1280,720,32"@0,0 1')
+elif a[:1] == ["startvm"]:
+    time.sleep(0.3); st["running"] = True; save()
+elif a[:1] == ["controlvm"] and a[2:3] in (["poweroff"], ["acpipowerbutton"]):
+    st["running"] = False; save()

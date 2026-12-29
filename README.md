@@ -48,6 +48,10 @@ The window is built with PyQt6. YT2VM installs any missing required package by i
 - AI player: a local vision AI (Ollama, LM Studio and more) can play the VM with chat commands and learn from chat (AI page).
 - Commands Power: set advanced commands (`!revert`, `!startvm`, `!shutdown`, `!switchsnapshot`, `!makesnapshot`, `!changevm`, `!restartvm`, `!remake2`, `!fixvm`, `!forcefixvm`, `!snapshotnow`, `!revertnow`, `!restartnow` and more) to Everyone / Admins only / Disabled, with an optional per-user countdown (Command Power tab).
 
+# Rust edition (in progress)
+
+YT2VM is moving from Python to Rust in stages. The Rust app lives in [`rust/`](rust/README.md) and uses the same settings file, so you can try it next to the Python version. Keep streaming on the Python version until the Rust one has everything you need - the [status table](rust/README.md#whats-in-stage-1) shows what's done.
+
 # Release Notes — 2.5.0
 
 ## VM status banner

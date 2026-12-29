@@ -4,6 +4,7 @@
 mod app;
 mod com;
 mod config;
+mod difftest;
 mod exec;
 mod keys;
 mod log;
@@ -136,6 +137,11 @@ impl App {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--difftest") {
+        log::PRINT.store(false, Ordering::Relaxed);
+        difftest::run();
+        return;
+    }
     if args.iter().any(|a| a == "--debug") {
         log::VERBOSE.store(true, Ordering::Relaxed);
     }

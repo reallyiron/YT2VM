@@ -24,8 +24,28 @@ pub fn source_label(src: Option<&str>) -> &'static str {
     }
 }
 
+const DIGIT_ZEROS: &[u32] = &[
+    0x0660, 0x06F0, 0x07C0, 0x0966, 0x09E6, 0x0A66, 0x0AE6, 0x0B66, 0x0BE6, 0x0C66, 0x0CE6, 0x0D66, 0x0DE6, 0x0E50, 0x0ED0, 0x0F20, 0x1040, 0x1090, 0x17E0,
+    0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xA9F0, 0xAA50, 0xABF0, 0xFF10,
+];
+
+fn ascii_digits(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            let u = c as u32;
+            for z in DIGIT_ZEROS {
+                if u >= *z && u < z + 10 {
+                    return char::from(b'0' + (u - z) as u8);
+                }
+            }
+            c
+        })
+        .collect()
+}
+
 fn py_int_str(s: &str) -> Option<i64> {
-    let t = s.trim();
+    let owned = ascii_digits(s);
+    let t = owned.trim();
     if t.is_empty() {
         return None;
     }
@@ -45,7 +65,8 @@ fn py_int_str(s: &str) -> Option<i64> {
 }
 
 pub fn py_float(s: &str) -> Option<f64> {
-    let t = s.trim();
+    let owned = ascii_digits(s);
+    let t = owned.trim();
     if t.is_empty() {
         return None;
     }

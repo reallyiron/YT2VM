@@ -25,7 +25,7 @@ Put `yt2vm.exe` in the same folder as your `settings.json` and start it. The ove
 | VirtualBox input: COM keyboard + mouse on Windows, VBoxManage keyboard fallback | done |
 | VM status banner | done |
 | Overlay server (Pulse, /vmstatus, OG chat, debug chat, stats, clock, every JSON route) | done, same pages byte for byte |
-| Dark UI (dashboard, chat, console, VM, settings, overlays) | done |
+| Studio UI (all 36 pages, 8 themes, Ctrl K palette; 20 pages fully working) | done |
 | Encoding filter | next |
 | Discord bridge | next |
 | OBS websocket | next |

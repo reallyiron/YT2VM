@@ -1,6 +1,6 @@
 [package]
 name = "yt2vm"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "YT2VM - YouTube chat controls a VM (Rust edition)"
 license = "MIT"
